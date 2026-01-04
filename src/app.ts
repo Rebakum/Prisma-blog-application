@@ -1,8 +1,21 @@
+import { toNodeHandler } from "better-auth/node";
+import cors from "cors";
 import express, { Application } from "express";
+import { auth } from "./lib/auth";
+import { postRouter } from "./modules/posts/post.router";
+
 const app: Application = express();
 app.use(express.json());
+app.use(
+  cors({
+    origin: process.env.APP_URL || "http://localhost:4000",
+    credentials: true,
+  })
+);
+app.use("/api/posts", postRouter);
+app.all("/api/auth/*splat", toNodeHandler(auth));
 app.get("/", (req, res) => {
-  console.log(res.send("Welcome to Prisma Blog Application API"));
+  res.send("Welcome to Prisma Blog Application API");
 });
 
 export default app;
